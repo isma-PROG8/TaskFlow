@@ -6,6 +6,31 @@
     <title>TaskFlow</title>
 </head>
 <body>
-    
+    <header>
+        <h1>TaskFlow</h1>
+        <p> Gestiona tus tareas Profesionalmente</p>
+    </header>
+    <main>
+        <form id="formulario-tarea">
+            <label for="add-tarea">Añade una tarea:</label>
+            <input type="text" id="add-tarea" placeholder="Comprar frutas" required>
+            <button type="submit">Añadir</button>
+        </form>
+        <div id="filtros">
+            <button type="button" id="filtrar-todas">Todas</button>
+            <button type="button" id="filtrar-pendientes">Pendientes</button>
+            <button type="button" id="filtrar-completadas">Completadas</button>
+        </div>
+        <ul id="lista-tareas">
+            <!-- Las tareas se mostraran aqui , lo haremos con Javascript -->
+        </ul>
+    </main>
+    <aside>
+        <h2>Estadísticas</h2>
+        <p> Total: <span id="total-tareas">0</span></p>
+        <p> Pendientes: <span id="pendientes-tareas">0</span></p>
+        <p> Completadas: <span id="completadas-tareas">0</span></p>
+        <p> Progreso: <span id="progreso-tareas">0</span>%</p>
+    </aside>
 </body>
 </html>
