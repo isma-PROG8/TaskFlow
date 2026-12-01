@@ -1,0 +1,20 @@
+:root {
+    --color-principal: rgb(9, 158, 196);
+    --color-fondo: rgb(0, 0, 0);
+    --color-texto: rgb(255, 255, 255);
+    --color-completada: rgb(237, 240, 48);
+    --fuente: Arial, sans-serif;
+}
+header{
+    color: var(--color-principal);
+}
+body {
+    background: var(--color-fondo);
+    font-family: var(--fuente);
+    color: var(--color-texto);
+}
+button {
+    background: var(--color-principal);
+    color: var(--color-fondo);
+}
+
