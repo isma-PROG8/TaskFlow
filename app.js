@@ -16,6 +16,9 @@ let filtroActual = "todas";
 
 formulario.addEventListener("submit", function (event) {
     event.preventDefault();
+    if (inputTarea.value.trim() === "") {
+        return;
+    }
     const tarea = {
         id: Date.now(),
         texto: inputTarea.value,
