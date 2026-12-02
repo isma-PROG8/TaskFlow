@@ -5,6 +5,10 @@ const plantilla = document.getElementById("plantilla-tarea");
 const botonTodas = document.getElementById("filtrar-todas");
 const botonCompletadas = document.getElementById("filtrar-completadas");
 const botonPendientes = document.getElementById("filtrar-pendientes");
+const totalTareas = document.getElementById("total-tareas");
+const pendientesTareas = document.getElementById("pendientes-tareas");
+const completadasTareas = document.getElementById("completadas-tareas");
+const progresoTareas = document.getElementById("progreso-tareas");
 
 let tareas = [];
 let filtroActual = "todas";
@@ -68,6 +72,8 @@ function renderizarTareas() {
         });
         listaTareas.appendChild(clon);
     }
+    actualizarEstadisticas();
+    marcarFiltroActivo();
 }
 function guardarTareas() {
     localStorage.setItem("tareas", JSON.stringify(tareas));
@@ -77,3 +83,38 @@ if (tareasGuardadas !== null){
     tareas = JSON.parse(tareasGuardadas);
 }
 renderizarTareas();
+
+function actualizarEstadisticas() {
+    const total = tareas.length;
+    const completadas = tareas.filter(function (tarea) {
+        return tarea.completada === true;
+    }).length;
+    const pendientes = total - completadas;
+    let progreso = 0;
+    if (total > 0) {
+        progreso = Math.round((completadas / total) * 100);
+    }
+    totalTareas.textContent = total;
+    completadasTareas.textContent = completadas;
+    pendientesTareas.textContent = pendientes;
+    progresoTareas.textContent = progreso;
+}
+function marcarFiltroActivo() {
+    const botones = [botonTodas, botonPendientes, botonCompletadas];
+
+    for (const boton of botones) {
+        boton.classList.remove("bg-yellow-400");
+        boton.classList.add("bg-sky-500");
+    }
+
+    let botonActivo = botonTodas;
+    if (filtroActual === "pendientes") {
+        botonActivo = botonPendientes;
+    }
+    if (filtroActual === "completadas") {
+        botonActivo = botonCompletadas;
+    }
+
+    botonActivo.classList.remove("bg-sky-500");
+    botonActivo.classList.add("bg-yellow-400");
+}
