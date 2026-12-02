@@ -28,6 +28,10 @@ Aplicación web de gestión de tareas con filtros, estadísticas y guardado en e
 
 Próximamente en Vercel.
 
+## Wireframe
+
+![Esquema a mano de TaskFlow](docs/wireframe.jpg)
+
 ## Autor
 
 Ismael García
