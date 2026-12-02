@@ -21,7 +21,7 @@ formulario.addEventListener("submit", function (event) {
     }
     const tarea = {
         id: Date.now(),
-        texto: inputTarea.value,
+        texto: inputTarea.value.trim(),
         completada: false
     };
     tareas.push(tarea);
@@ -29,15 +29,15 @@ formulario.addEventListener("submit", function (event) {
     renderizarTareas();
     inputTarea.value = "";
 });
-botonTodas.addEventListener("click", function(){
+botonTodas.addEventListener("click", function () {
     filtroActual = "todas";
     renderizarTareas();
 });
-botonCompletadas.addEventListener("click", function(){
+botonCompletadas.addEventListener("click", function () {
     filtroActual = "completadas";
     renderizarTareas();
 });
-botonPendientes.addEventListener("click", function(){
+botonPendientes.addEventListener("click", function () {
     filtroActual = "pendientes";
     renderizarTareas();
 });
@@ -45,11 +45,11 @@ botonPendientes.addEventListener("click", function(){
 function renderizarTareas() {
     listaTareas.innerHTML = "";
 
-    const tareasFiltradas = tareas.filter(function(tarea){
-        if (filtroActual ==="pendientes") {
-            return tarea.completada === false;  
+    const tareasFiltradas = tareas.filter(function (tarea) {
+        if (filtroActual === "pendientes") {
+            return tarea.completada === false;
         }
-        if (filtroActual === "completadas"){
+        if (filtroActual === "completadas") {
             return tarea.completada === true;
         }
         return true;
@@ -59,6 +59,7 @@ function renderizarTareas() {
         const clon = plantilla.content.cloneNode(true);
         clon.querySelector(".texto-tarea").textContent = tarea.texto;
         const botonEliminar = clon.querySelector(".eliminar-tarea");
+        botonEliminar.setAttribute("aria-label", "Eliminar tarea: " + tarea.texto);
         botonEliminar.addEventListener("click", function () {
             tareas = tareas.filter(function (t) {
                 return t.id !== tarea.id;
@@ -67,6 +68,7 @@ function renderizarTareas() {
             renderizarTareas();
         });
         const check = clon.querySelector(".completar-tarea");
+        check.setAttribute("aria-label", "Marcar como completada: " + tarea.texto);
         check.checked = tarea.completada;
         check.addEventListener("change", function () {
             tarea.completada = check.checked;
@@ -81,11 +83,7 @@ function renderizarTareas() {
 function guardarTareas() {
     localStorage.setItem("tareas", JSON.stringify(tareas));
 }
-const tareasGuardadas = localStorage.getItem("tareas");
-if (tareasGuardadas !== null){
-    tareas = JSON.parse(tareasGuardadas);
-}
-renderizarTareas();
+
 
 function actualizarEstadisticas() {
     const total = tareas.length;
@@ -108,6 +106,7 @@ function marcarFiltroActivo() {
     for (const boton of botones) {
         boton.classList.remove("bg-yellow-400");
         boton.classList.add("bg-sky-500");
+        boton.setAttribute("aria-pressed", "false");
     }
 
     let botonActivo = botonTodas;
@@ -120,4 +119,10 @@ function marcarFiltroActivo() {
 
     botonActivo.classList.remove("bg-sky-500");
     botonActivo.classList.add("bg-yellow-400");
+    botonActivo.setAttribute("aria-pressed", "true");
 }
+const tareasGuardadas = localStorage.getItem("tareas");
+if (tareasGuardadas !== null) {
+    tareas = JSON.parse(tareasGuardadas);
+}
+renderizarTareas();
