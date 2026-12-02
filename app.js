@@ -13,6 +13,7 @@ formulario.addEventListener("submit", function (event) {
         completada: false
     };
     tareas.push(tarea);
+    guardarTareas();
     renderizarTareas();
     inputTarea.value = "";
 });
@@ -28,14 +29,24 @@ function renderizarTareas() {
             tareas = tareas.filter(function (t) {
                 return t.id !== tarea.id;
             });
+            guardarTareas();
             renderizarTareas();
         });
         const check = clon.querySelector(".completar-tarea");
         check.checked = tarea.completada;
         check.addEventListener("change", function () {
-    tarea.completada = check.checked;
-    renderizarTareas();
-});
-    listaTareas.appendChild(clon);
+            tarea.completada = check.checked;
+            guardarTareas();
+            renderizarTareas();
+        });
+        listaTareas.appendChild(clon);
     }
 }
+function guardarTareas() {
+    localStorage.setItem("tareas", JSON.stringify(tareas));
+}
+const tareasGuardadas = localStorage.getItem("tareas");
+if (tareasGuardadas !== null){
+    tareas = JSON.parse(tareasGuardadas);
+}
+renderizarTareas();
