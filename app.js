@@ -41,6 +41,11 @@ botonPendientes.addEventListener("click", function () {
     renderizarTareas();
 });
 
+/**
+ * Pinta en la lista las tareas que coinciden con el filtro activo.
+ * También actualiza las estadísticas y el botón de filtro seleccionado.
+ * @returns {void}
+ */
 function renderizarTareas() {
     listaTareas.innerHTML = "";
 
@@ -78,8 +83,12 @@ function renderizarTareas() {
     marcarFiltroActivo();
 }
 
+/**
+ * Guarda el array de tareas en `localStorage`.
+ * Si el almacenamiento falla, escribe el error en la consola.
+ * @returns {void}
+ */
 function guardarTareas() {
-    
     try {
         localStorage.setItem("tareas", JSON.stringify(tareas));
     } catch (error) {
@@ -87,12 +96,20 @@ function guardarTareas() {
     }
 }
 
+/**
+ * Guarda las tareas y vuelve a pintar la interfaz.
+ * @returns {void}
+ */
 function guardarYRenderizar() {
     guardarTareas();
     renderizarTareas();
 }
 
 
+/**
+ * Calcula totales, pendientes, completadas y porcentaje de progreso, y los muestra en pantalla.
+ * @returns {void}
+ */
 function actualizarEstadisticas() {
     const total = tareas.length;
     const completadas = tareas.filter(function (tarea) {
@@ -108,6 +125,10 @@ function actualizarEstadisticas() {
     pendientesTareas.textContent = pendientes;
     progresoTareas.textContent = progreso;
 }
+/**
+ * Resalta el botón del filtro activo y deja el resto en el estilo por defecto.
+ * @returns {void}
+ */
 function marcarFiltroActivo() {
     const botones = [botonTodas, botonPendientes, botonCompletadas];
 
