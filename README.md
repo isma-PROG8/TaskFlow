@@ -36,4 +36,4 @@ Aplicación web de gestión de tareas con filtros, estadísticas y guardado en e
 
 ## Autor
 
-Ismael García Navarro.
+Ismael García Navarro
