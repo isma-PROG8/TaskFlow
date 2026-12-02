@@ -77,9 +77,16 @@ function renderizarTareas() {
     actualizarEstadisticas();
     marcarFiltroActivo();
 }
+
 function guardarTareas() {
-    localStorage.setItem("tareas", JSON.stringify(tareas));
+    
+    try {
+        localStorage.setItem("tareas", JSON.stringify(tareas));
+    } catch (error) {
+        console.error("No se pudieron guardar las tareas:", error);
+    }
 }
+
 function guardarYRenderizar() {
     guardarTareas();
     renderizarTareas();
@@ -122,8 +129,13 @@ function marcarFiltroActivo() {
     botonActivo.classList.add("bg-yellow-400");
     botonActivo.setAttribute("aria-pressed", "true");
 }
-const tareasGuardadas = localStorage.getItem("tareas");
-if (tareasGuardadas !== null) {
-    tareas = JSON.parse(tareasGuardadas);
+try {
+    const tareasGuardadas = localStorage.getItem("tareas");
+    if (tareasGuardadas !== null) {
+        tareas = JSON.parse(tareasGuardadas);
+    }
+} catch (error) {
+    console.error("No se pudieron cargar las tareas:", error);
+    tareas = [];
 }
 renderizarTareas();
