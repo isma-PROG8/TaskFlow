@@ -25,8 +25,7 @@ formulario.addEventListener("submit", function (event) {
         completada: false
     };
     tareas.push(tarea);
-    guardarTareas();
-    renderizarTareas();
+    guardarYRenderizar();
     inputTarea.value = "";
 });
 botonTodas.addEventListener("click", function () {
@@ -64,16 +63,14 @@ function renderizarTareas() {
             tareas = tareas.filter(function (t) {
                 return t.id !== tarea.id;
             });
-            guardarTareas();
-            renderizarTareas();
+            guardarYRenderizar();
         });
         const check = clon.querySelector(".completar-tarea");
         check.setAttribute("aria-label", "Marcar como completada: " + tarea.texto);
         check.checked = tarea.completada;
         check.addEventListener("change", function () {
             tarea.completada = check.checked;
-            guardarTareas();
-            renderizarTareas();
+            guardarYRenderizar();
         });
         listaTareas.appendChild(clon);
     }
@@ -82,6 +79,10 @@ function renderizarTareas() {
 }
 function guardarTareas() {
     localStorage.setItem("tareas", JSON.stringify(tareas));
+}
+function guardarYRenderizar() {
+    guardarTareas();
+    renderizarTareas();
 }
 
 
