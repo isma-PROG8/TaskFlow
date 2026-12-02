@@ -5,10 +5,36 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>TaskFlow</title>
-    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4">
+    </script>
+       <style>
+    .linea-fondo {
+        stroke-dasharray: 1;
+        stroke-dashoffset: 1;
+        animation: dibujar 12s ease-in-out infinite alternate;
+    }
+
+    @keyframes dibujar {
+        to {
+            stroke-dashoffset: 0;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .linea-fondo {
+            animation: none;
+            stroke-dashoffset: 0;
+        }
+    }
+</style>
 </head>
 
 <body class="bg-black text-white font-sans p-6">
+    <svg class="fixed inset-0 w-full h-full -z-10 pointer-events-none" viewBox="0 0 1000 600"
+    preserveAspectRatio="none" aria-hidden="true">
+    <path class="linea-fondo" pathLength="1" fill="none" stroke="#facc15" stroke-width="2" stroke-opacity="0.5"
+        d="M -50 300 C 150 100, 250 500, 400 300 S 600 100, 650 250 C 700 400, 550 450, 520 350 C 490 250, 650 200, 750 300 S 950 500, 1050 250" />
+</svg>
     <header class="mb-6">
         <h1 class="text-3xl font-bold text-sky-500">TaskFlow</h1>
         <p class="text-sky-500">Gestiona tus tareas profesionalmente</p>
@@ -20,22 +46,22 @@
                 <input type="text" id="add-tarea" placeholder="Comprar frutas" required
                     class="bg-white text-black px-2 py-1 rounded focus:outline-2 focus:outline-sky-500">
                 <button type="submit"
-                    class="bg-sky-500 text-black px-3 py-1 rounded-full cursor-pointer hover:opacity-80 focus-visible:outline-2 focus-visible:outline-white">Añadir</button>
+                    class="bg-sky-500 text-black px-3 py-1 rounded-full cursor-pointer hover:opacity-80 focus-visible:outline-2 focus-visible:outline-white transition duration-200 hover:scale-105">Añadir</button>
             </form>
             <div id="filtros" class="flex flex-wrap gap-5">
                 <button type="button" id="filtrar-todas"
-                    class="bg-sky-500 text-black px-3 py-1 rounded-full cursor-pointer hover:opacity-80 focus-visible:outline-2 focus-visible:outline-white">Todas</button>
+                    class="bg-sky-500 text-black px-3 py-1 rounded-full cursor-pointer hover:opacity-80 focus-visible:outline-2 focus-visible:outline-white transition duration-200 hover:scale-105">Todas</button>
                 <button type="button" id="filtrar-pendientes"
-                    class="bg-sky-500 text-black px-3 py-1 rounded-full cursor-pointer hover:opacity-80 focus-visible:outline-2 focus-visible:outline-white">Pendientes</button>
+                    class="bg-sky-500 text-black px-3 py-1 rounded-full cursor-pointer hover:opacity-80 focus-visible:outline-2 focus-visible:outline-white transition duration-200 hover:scale-105">Pendientes</button>
                 <button type="button" id="filtrar-completadas"
-                    class="bg-sky-500 text-black px-3 py-1 rounded-full cursor-pointer hover:opacity-80 focus-visible:outline-2 focus-visible:outline-white">Completadas</button>
+                    class="bg-sky-500 text-black px-3 py-1 rounded-full cursor-pointer hover:opacity-80 focus-visible:outline-2 focus-visible:outline-white transition duration-200 hover:scale-105">Completadas</button>
             </div>
             <ul id="lista-tareas" class="flex flex-col gap-3 mt-4">
-                <!-- Las tareas se mostraran aqui , lo haremos con Javascript -->
+                <!-- Las tareas se mostrarán aqui , lo haremos con Javascript -->
             </ul>
         </main>
-        <aside class="md:w-64" aria-live="polite">
-            <h2 class="text-xl font-bold mb-3 text-sky-500">Estadísticas</h2>
+        <aside class="md:w-64 text-lg space-y-2" aria-live="polite">
+            <h2 class="text-3xl font-bold mb-3 text-sky-500">Estadísticas</h2>
             <p>Total: <span id="total-tareas">0</span></p>
             <p>Pendientes: <span id="pendientes-tareas">0</span></p>
             <p>Completadas: <span id="completadas-tareas">0</span></p>
@@ -43,11 +69,11 @@
         </aside>
     </div>
     <template id="plantilla-tarea">
-        <li class="flex items-center gap-5 border border-sky-500 rounded-xl p-5 text-lg max-w-xl">
-            <input type="checkbox" class="completar-tarea">
+        <li class="flex items-center gap-5 border border-sky-500 rounded-xl p-5 text-lg max-w-xl transition duration-200 hover:-translate-y-1 hover:border-yellow-400">
+            <input type="checkbox" class="completar-tarea w-5 h-5 cursor-pointer accent-yellow-400">
             <span class="texto-tarea"></span>
             <button type="button"
-                class="eliminar-tarea bg-red-500 text-white px-3 py-1 rounded-full cursor-pointer hover:opacity-80 focus-visible:outline-2 focus-visible:outline-white">Eliminar</button>
+                class="eliminar-tarea bg-red-500 text-white px-3 py-1 rounded-full cursor-pointer hover:opacity-80 focus-visible:outline-2 focus-visible:outline-white transition duration-200 hover:scale-105">Eliminar</button>
         </li>
     </template>
     <script src="app.js"></script>
