@@ -5,10 +5,12 @@ const plantilla = document.getElementById("plantilla-tarea");
 const botonTodas = document.getElementById("filtrar-todas");
 const botonCompletadas = document.getElementById("filtrar-completadas");
 const botonPendientes = document.getElementById("filtrar-pendientes");
+const inputBusqueda = document.getElementById("buscar-tarea");
 const totalTareas = document.getElementById("total-tareas");
 const pendientesTareas = document.getElementById("pendientes-tareas");
 const completadasTareas = document.getElementById("completadas-tareas");
 const progresoTareas = document.getElementById("progreso-tareas");
+const botonBorrarCompletadas = document.getElementById("borrar-completadas");
 
 let tareas = [];
 let filtroActual = "todas";
@@ -40,6 +42,15 @@ botonPendientes.addEventListener("click", function () {
     filtroActual = "pendientes";
     renderizarTareas();
 });
+inputBusqueda.addEventListener("input", function () {
+    renderizarTareas();
+});
+botonBorrarCompletadas.addEventListener("click", function () {
+    tareas = tareas.filter(function(tarea) {
+        return tarea.completada === false;
+    });
+    guardarYRenderizar();
+});
 
 /**
  * Pinta en la lista las tareas que coinciden con el filtro activo.
@@ -50,6 +61,10 @@ function renderizarTareas() {
     listaTareas.innerHTML = "";
 
     const tareasFiltradas = tareas.filter(function (tarea) {
+        const coincideBusqueda = tarea.texto.toLowerCase().includes(inputBusqueda.value.toLowerCase());
+        if (!coincideBusqueda) {
+            return false;
+        }
         if (filtroActual === "pendientes") {
             return tarea.completada === false;
         }
@@ -61,7 +76,20 @@ function renderizarTareas() {
 
     for (const tarea of tareasFiltradas) {
         const clon = plantilla.content.cloneNode(true);
-        clon.querySelector(".texto-tarea").textContent = tarea.texto;
+        const textoTarea = clon.querySelector(".texto-tarea");
+        textoTarea.textContent = tarea.texto;
+        textoTarea.setAttribute("tabindex", "0");
+        textoTarea.setAttribute("role", "button");
+        textoTarea.setAttribute("aria-label", "Editar tarea: " + tarea.texto);
+        textoTarea.addEventListener("dblclick", function () {
+            iniciarEdicionTarea(textoTarea, tarea);
+        });
+        textoTarea.addEventListener("keydown", function (event) {
+            if (event.key === "Enter" || event.key === " ") {
+                event.preventDefault();
+                iniciarEdicionTarea(textoTarea, tarea);
+            }
+        });
         const botonEliminar = clon.querySelector(".eliminar-tarea");
         botonEliminar.setAttribute("aria-label", "Eliminar tarea: " + tarea.texto);
         botonEliminar.addEventListener("click", function () {
@@ -81,6 +109,40 @@ function renderizarTareas() {
     }
     actualizarEstadisticas();
     marcarFiltroActivo();
+}
+
+function iniciarEdicionTarea(textoTarea, tarea) {
+    const inputEdicion = document.createElement("input");
+    inputEdicion.type = "text";
+    inputEdicion.maxLength = 100;
+    inputEdicion.value = tarea.texto;
+    inputEdicion.setAttribute("aria-label", "Editar tarea: " + tarea.texto);
+    inputEdicion.className = "bg-white text-black px-2 py-1 rounded focus:outline-2 focus:outline-sky-500";
+    textoTarea.replaceWith(inputEdicion);
+    inputEdicion.focus();
+    inputEdicion.select();
+
+    inputEdicion.addEventListener("input", function () {
+        inputEdicion.setCustomValidity("");
+        inputEdicion.removeAttribute("aria-invalid");
+    });
+    inputEdicion.addEventListener("keydown", function (event) {
+        if (event.key === "Enter") {
+            event.preventDefault();
+            const textoEditado = inputEdicion.value.trim();
+            if (textoEditado === "") {
+                inputEdicion.setCustomValidity("El texto de la tarea no puede estar vacío.");
+                inputEdicion.setAttribute("aria-invalid", "true");
+                inputEdicion.reportValidity();
+                return;
+            }
+            tarea.texto = textoEditado;
+            guardarYRenderizar();
+        }
+        if (event.key === "Escape") {
+            renderizarTareas();
+        }
+    });
 }
 
 /**
