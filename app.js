@@ -10,6 +10,7 @@ const totalTareas = document.getElementById("total-tareas");
 const pendientesTareas = document.getElementById("pendientes-tareas");
 const completadasTareas = document.getElementById("completadas-tareas");
 const progresoTareas = document.getElementById("progreso-tareas");
+const botonBorrarCompletadas = document.getElementById("borrar-completadas");
 
 let tareas = [];
 let filtroActual = "todas";
@@ -43,6 +44,12 @@ botonPendientes.addEventListener("click", function () {
 });
 inputBusqueda.addEventListener("input", function () {
     renderizarTareas();
+});
+botonBorrarCompletadas.addEventListener("click", function () {
+    tareas = tareas.filter(function(tarea) {
+        return tarea.completada === false;
+    });
+    guardarYRenderizar();
 });
 
 /**
