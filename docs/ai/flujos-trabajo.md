@@ -48,3 +48,38 @@ En las versiones actuales, Composer se llama **Agent** (**Ctrl + I**). A diferen
 - Documentar o comentar funciones en segundos.
 - Hacer cambios que afectan a varios archivos con una sola instrucción.
 - Combinado con Git, se puede probar cualquier cambio y deshacerlo con `git restore` si no convence.
+
+## Refactorización y validaciones con IA
+
+**Refactorización:** usé el chat de Cursor en modo **Ask** (sin permiso para modificar archivos) para que analizara `app.js` y propusiera mejoras sin cambiar el funcionamiento. Detectó tres repeticiones y propuso tres cambios:
+
+- Crear la función `guardarYRenderizar()`, que sustituye las tres parejas `guardarTareas()` + `renderizarTareas()`. **La apliqué.**
+- Extraer la creación de cada tarea a una función `crearFila()`. **La descarté por ahora**: no aportaba lo suficiente para mi nivel y prefiero tener código que sepa explicar.
+- Agrupar los filtros en un objeto `FILTROS` con funciones dentro. **La descarté**: es una solución elegante, pero usa conceptos que aún no domino.
+
+Conclusión: la IA propone, pero la decisión de qué aplicar es del desarrollador.
+
+**Validaciones:**
+- `maxlength="100"` en el campo de texto, para que una tarea muy larga no rompa el diseño.
+- `try/catch` al cargar y al guardar en LocalStorage. Lo comprobé en el navegador interno de Cursor, que bloquea LocalStorage: antes la aplicación dejaba de funcionar y ahora arranca vacía y muestra el error en consola.
+
+**Documentación JSDoc:** le pedí a la IA que añadiera JSDoc a "todas las funciones" y documentó también las funciones anónimas de los `addEventListener` y los `filter`, partiendo líneas y empeorando la lectura. Deshice los cambios y repetí con un prompt más preciso ("solo a las funciones declaradas con nombre"). El resultado fueron 5 comentarios correctos y el código intacto.
+
+## Servidores MCP
+
+MCP (Model Context Protocol) es un estándar que permite conectar la IA con herramientas externas, como el sistema de archivos o GitHub.
+
+**Configuración en Cursor:** añadí el servidor oficial de sistema de archivos (`@modelcontextprotocol/server-filesystem`) en el `mcp.json` de mi usuario, no del proyecto, para que no se suba al repositorio. Le di acceso solo a mi carpeta de prácticas. Cursor lo mostró conectado con 16 herramientas disponibles.
+
+**Consulta en Cursor:** le pedí que listara mi carpeta de prácticas y describiera TaskFlow. Al mostrar la estructura, detecté que los archivos de documentación estaban en `docs/` en vez de en `docs/ai/`, como pide la tarea, y los moví con `git mv`.
+
+**Problema:** tras esa consulta alcancé el límite de uso gratuito del Agent de Cursor y no pude seguir.
+
+**Solución en VS Code con GitHub Copilot:**
+- Copilot ya incluye un servidor MCP de GitHub (`github-mcp-server`).
+- Añadí también el mismo servidor de sistema de archivos. VS Code usa casi el mismo formato JSON que Cursor, lo que demuestra que MCP es un estándar común.
+- Al principio Copilot respondía que no tenía acceso a las herramientas: estaba en modo **Ask**, que no usa herramientas. Al cambiar a modo **Agent** funcionó.
+
+**Consultas en VS Code:**
+- Con `sistema-archivos`: localizó dónde se usa LocalStorage en TaskFlow y explicó para qué sirve cada uso.
+- Con `github-mcp-server`: listó los 12 Pull Requests del repositorio, con su estado y sus ramas de origen y destino.
