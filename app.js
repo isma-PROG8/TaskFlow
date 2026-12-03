@@ -5,6 +5,7 @@ const plantilla = document.getElementById("plantilla-tarea");
 const botonTodas = document.getElementById("filtrar-todas");
 const botonCompletadas = document.getElementById("filtrar-completadas");
 const botonPendientes = document.getElementById("filtrar-pendientes");
+const inputBusqueda = document.getElementById("buscar-tarea");
 const totalTareas = document.getElementById("total-tareas");
 const pendientesTareas = document.getElementById("pendientes-tareas");
 const completadasTareas = document.getElementById("completadas-tareas");
@@ -40,6 +41,9 @@ botonPendientes.addEventListener("click", function () {
     filtroActual = "pendientes";
     renderizarTareas();
 });
+inputBusqueda.addEventListener("input", function () {
+    renderizarTareas();
+});
 
 /**
  * Pinta en la lista las tareas que coinciden con el filtro activo.
@@ -50,6 +54,10 @@ function renderizarTareas() {
     listaTareas.innerHTML = "";
 
     const tareasFiltradas = tareas.filter(function (tarea) {
+        const coincideBusqueda = tarea.texto.toLowerCase().includes(inputBusqueda.value.toLowerCase());
+        if (!coincideBusqueda) {
+            return false;
+        }
         if (filtroActual === "pendientes") {
             return tarea.completada === false;
         }
