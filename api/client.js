@@ -5,3 +5,13 @@ async function obtenerTareas(){
     const datos = await respuesta.json();
     return datos;
 }
+
+async function crearTarea(texto) {
+    const respuesta = await fetch(API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body:JSON.stringify({ texto: texto })
+    });
+    const tareaCreada = await respuesta.json();
+    return tareaCreada;
+}

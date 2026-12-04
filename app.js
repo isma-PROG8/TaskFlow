@@ -15,21 +15,17 @@ const botonBorrarCompletadas = document.getElementById("borrar-completadas");
 let tareas = [];
 let filtroActual = "todas";
 
-
-formulario.addEventListener("submit", function (event) {
+formulario.addEventListener("submit", async function (event) {
     event.preventDefault();
     if (inputTarea.value.trim() === "") {
         return;
     }
-    const tarea = {
-        id: Date.now(),
-        texto: inputTarea.value.trim(),
-        completada: false
-    };
+    const tarea = await crearTarea(inputTarea.value.trim());
     tareas.push(tarea);
-    guardarYRenderizar();
+    renderizarTareas();
     inputTarea.value = "";
 });
+
 botonTodas.addEventListener("click", function () {
     filtroActual = "todas";
     renderizarTareas();
