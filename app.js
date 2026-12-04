@@ -41,11 +41,17 @@ botonPendientes.addEventListener("click", function () {
 inputBusqueda.addEventListener("input", function () {
     renderizarTareas();
 });
-botonBorrarCompletadas.addEventListener("click", function () {
-    tareas = tareas.filter(function(tarea) {
+botonBorrarCompletadas.addEventListener("click", async function () {
+    const completadas = tareas.filter(function (tarea) {
+        return tarea.completada === true;
+    });
+    for (const tarea of completadas) {
+        await eliminarTarea(tarea.id);
+    }
+    tareas = tareas.filter(function (tarea) {
         return tarea.completada === false;
     });
-    guardarYRenderizar();
+    renderizarTareas();
 });
 
 /**
@@ -86,15 +92,15 @@ function renderizarTareas() {
                 iniciarEdicionTarea(textoTarea, tarea);
             }
         });
-    const botonEliminar = clon.querySelector(".eliminar-tarea");
-botonEliminar.setAttribute("aria-label", "Eliminar tarea: " + tarea.texto);
-botonEliminar.addEventListener("click", async function () {
-    await eliminarTarea(tarea.id);
-    tareas = tareas.filter(function (t) {
-        return t.id !== tarea.id;
-    });
-    renderizarTareas();
-});
+        const botonEliminar = clon.querySelector(".eliminar-tarea");
+        botonEliminar.setAttribute("aria-label", "Eliminar tarea: " + tarea.texto);
+        botonEliminar.addEventListener("click", async function () {
+            await eliminarTarea(tarea.id);
+            tareas = tareas.filter(function (t) {
+                return t.id !== tarea.id;
+            });
+            renderizarTareas();
+        });
 
         const check = clon.querySelector(".completar-tarea");
         check.setAttribute("aria-label", "Marcar como completada: " + tarea.texto);
