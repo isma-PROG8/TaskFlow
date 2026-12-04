@@ -101,19 +101,29 @@ function renderizarTareas() {
         const botonEliminar = clon.querySelector(".eliminar-tarea");
         botonEliminar.setAttribute("aria-label", "Eliminar tarea: " + tarea.texto);
         botonEliminar.addEventListener("click", async function () {
-            await eliminarTarea(tarea.id);
-            tareas = tareas.filter(function (t) {
-                return t.id !== tarea.id;
-            });
-            renderizarTareas();
+            try {
+                await eliminarTarea(tarea.id);
+                tareas = tareas.filter(function (t) {
+                    return t.id !== tarea.id;
+                });
+                mostrarEstado("", false);
+                renderizarTareas();
+            } catch (error) {
+                mostrarEstado("No se pudo eliminar la tarea: " + error.message, true);
+            }
         });
 
         const check = clon.querySelector(".completar-tarea");
         check.setAttribute("aria-label", "Marcar como completada: " + tarea.texto);
         check.checked = tarea.completada;
         check.addEventListener("change", async function () {
-            const tareaActualizada = await actualizarTarea(tarea.id, { completada: check.checked });
-            tarea.completada = tareaActualizada.completada;
+            try {
+                const tareaActualizada = await actualizarTarea(tarea.id, { completada: check.checked });
+                tarea.completada = tareaActualizada.completada;
+                mostrarEstado("", false);
+            } catch (error) {
+                mostrarEstado("No se pudo actualizar la tarea: " + error.message, true);
+            }
             renderizarTareas();
         });
         listaTareas.appendChild(clon);
@@ -148,11 +158,11 @@ function iniciarEdicionTarea(textoTarea, tarea) {
                 return;
             }
             try {
-            const tareaActualizada = await actualizarTarea(tarea.id, { texto: textoEditado });
-            tarea.texto = tareaActualizada.texto;
-            mostrarEstado("", false);
-            renderizarTareas();
-            } catch(error){
+                const tareaActualizada = await actualizarTarea(tarea.id, { texto: textoEditado });
+                tarea.texto = tareaActualizada.texto;
+                mostrarEstado("", false);
+                renderizarTareas();
+            } catch (error) {
                 mostrarEstado("No se pudo editar la tarea: " + error.message, true);
             }
         }
