@@ -39,8 +39,9 @@ Aplicación web de gestión de tareas con frontend en HTML, Tailwind y JavaScrip
 TaskFlow/
 ├── index.html              Interfaz
 ├── app.js                  Lógica de la interfaz
-├── api/
-│   └── client.js           Capa de red: todas las peticiones a la API
+├── src/
+│   └── api/
+│       └── client.js       Capa de red: todas las peticiones a la API
 ├── docs/                   Documentación, wireframe y colección de Postman
 └── server/                 Backend
     ├── .env.example        Plantilla de variables de entorno
@@ -152,7 +153,7 @@ const tarea = await respuesta.json();
 
 El frontend no guarda datos en el navegador: todas las operaciones pasan por la API.
 
-- **`api/client.js`** agrupa las peticiones HTTP (`obtenerTareas`, `crearTarea`, `actualizarTarea` y `eliminarTarea`). Usa `fetch` con `async/await` y, si la respuesta no es correcta (`respuesta.ok` es `false`), lanza un error con el mensaje que envía el servidor.
+- **`src/api/client.js`** agrupa las peticiones HTTP (`obtenerTareas`, `crearTarea`, `actualizarTarea` y `eliminarTarea`). Usa `fetch` con `async/await` y, si la respuesta no es correcta (`respuesta.ok` es `false`), lanza un error con el mensaje que envía el servidor.
 - **`app.js`** gestiona la interfaz y muestra tres estados en cada operación:
   - **Carga:** "Cargando tareas..." mientras llega la respuesta
   - **Éxito:** se pintan las tareas y se borra cualquier mensaje anterior
