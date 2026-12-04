@@ -24,4 +24,20 @@ function eliminarTarea(id) {
     }
 }
 
-module.exports = { eliminarTarea, obtenerTodas, crearTarea };
+function actualizarTarea(id, cambios) {
+    const tarea = tasks.find(function (t) {
+        return t.id === id;
+    });
+    if (!tarea) {
+        throw new Error("NOT_FOUND");
+    }
+    if (cambios.texto !== undefined) {
+        tarea.texto = cambios.texto;
+    }
+    if (cambios.completada !== undefined) {
+        tarea.completada = cambios.completada;
+    }
+    return tarea;
+}
+
+module.exports = { eliminarTarea, obtenerTodas, crearTarea, actualizarTarea };

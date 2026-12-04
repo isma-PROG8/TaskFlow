@@ -141,7 +141,7 @@
       "response": []
     },
     {
-      "name": "Eliminar tarea",
+      "name": "obtener todas",
       "request": {
         "method": "DELETE",
         "header": [],
@@ -157,6 +157,99 @@
             "v1",
             "tasks",
             "1796371968395"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Actualizar tarea",
+      "request": {
+        "method": "PATCH",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"completada\": true\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://localhost:3000/api/v1/tasks/1796378506767",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "3000",
+          "path": [
+            "api",
+            "v1",
+            "tasks",
+            "1796378506767"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Actualizar tarea con dato inválido (error 400)",
+      "request": {
+        "method": "PATCH",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"completada\": \"si\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://localhost:3000/api/v1/tasks/1796378506767",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "3000",
+          "path": [
+            "api",
+            "v1",
+            "tasks",
+            "1796378506767"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Actualizar tarea inexistente (error 404)",
+      "request": {
+        "method": "PATCH",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"completada\": true\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://localhost:3000/api/v1/tasks/999",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "3000",
+          "path": [
+            "api",
+            "v1",
+            "tasks",
+            "999"
           ]
         }
       },
