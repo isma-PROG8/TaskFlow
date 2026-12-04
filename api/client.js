@@ -15,3 +15,9 @@ async function crearTarea(texto) {
     const tareaCreada = await respuesta.json();
     return tareaCreada;
 }
+
+async function eliminarTarea(id) {
+    await fetch(API_URL + "/" + id, {
+        method: "DELETE"
+    });
+}

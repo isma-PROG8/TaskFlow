@@ -86,14 +86,16 @@ function renderizarTareas() {
                 iniciarEdicionTarea(textoTarea, tarea);
             }
         });
-        const botonEliminar = clon.querySelector(".eliminar-tarea");
-        botonEliminar.setAttribute("aria-label", "Eliminar tarea: " + tarea.texto);
-        botonEliminar.addEventListener("click", function () {
-            tareas = tareas.filter(function (t) {
-                return t.id !== tarea.id;
-            });
-            guardarYRenderizar();
-        });
+    const botonEliminar = clon.querySelector(".eliminar-tarea");
+botonEliminar.setAttribute("aria-label", "Eliminar tarea: " + tarea.texto);
+botonEliminar.addEventListener("click", async function () {
+    await eliminarTarea(tarea.id);
+    tareas = tareas.filter(function (t) {
+        return t.id !== tarea.id;
+    });
+    renderizarTareas();
+});
+
         const check = clon.querySelector(".completar-tarea");
         check.setAttribute("aria-label", "Marcar como completada: " + tarea.texto);
         check.checked = tarea.completada;
