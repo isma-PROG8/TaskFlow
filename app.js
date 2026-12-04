@@ -147,9 +147,14 @@ function iniciarEdicionTarea(textoTarea, tarea) {
                 inputEdicion.reportValidity();
                 return;
             }
+            try {
             const tareaActualizada = await actualizarTarea(tarea.id, { texto: textoEditado });
             tarea.texto = tareaActualizada.texto;
+            mostrarEstado("", false);
             renderizarTareas();
+            } catch(error){
+                mostrarEstado("No se pudo editar la tarea: " + error.message, true);
+            }
         }
         if (event.key === "Escape") {
             renderizarTareas();
