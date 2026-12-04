@@ -11,6 +11,7 @@ const pendientesTareas = document.getElementById("pendientes-tareas");
 const completadasTareas = document.getElementById("completadas-tareas");
 const progresoTareas = document.getElementById("progreso-tareas");
 const botonBorrarCompletadas = document.getElementById("borrar-completadas");
+const estadoRed = document.getElementById("estado-red");
 
 let tareas = [];
 let filtroActual = "todas";
@@ -20,10 +21,15 @@ formulario.addEventListener("submit", async function (event) {
     if (inputTarea.value.trim() === "") {
         return;
     }
-    const tarea = await crearTarea(inputTarea.value.trim());
-    tareas.push(tarea);
-    renderizarTareas();
-    inputTarea.value = "";
+    try {
+        const tarea = await crearTarea(inputTarea.value.trim());
+        tareas.push(tarea);
+        mostrarEstado("", false);
+        renderizarTareas();
+        inputTarea.value = "";
+    } catch (error) {
+        mostrarEstado("No se pudo crear la tarea: " + error.message, true);
+    }
 });
 
 botonTodas.addEventListener("click", function () {
@@ -45,12 +51,17 @@ botonBorrarCompletadas.addEventListener("click", async function () {
     const completadas = tareas.filter(function (tarea) {
         return tarea.completada === true;
     });
-    for (const tarea of completadas) {
-        await eliminarTarea(tarea.id);
+    try {
+        for (const tarea of completadas) {
+            await eliminarTarea(tarea.id);
+            tareas = tareas.filter(function (t) {
+                return t.id !== tarea.id;
+            });
+        }
+        mostrarEstado("", false);
+    } catch (error) {
+        mostrarEstado("No se pudieron eliminar todas las completadas: " + error.message, true);
     }
-    tareas = tareas.filter(function (tarea) {
-        return tarea.completada === false;
-    });
     renderizarTareas();
 });
 
@@ -95,19 +106,29 @@ function renderizarTareas() {
         const botonEliminar = clon.querySelector(".eliminar-tarea");
         botonEliminar.setAttribute("aria-label", "Eliminar tarea: " + tarea.texto);
         botonEliminar.addEventListener("click", async function () {
-            await eliminarTarea(tarea.id);
-            tareas = tareas.filter(function (t) {
-                return t.id !== tarea.id;
-            });
-            renderizarTareas();
+            try {
+                await eliminarTarea(tarea.id);
+                tareas = tareas.filter(function (t) {
+                    return t.id !== tarea.id;
+                });
+                mostrarEstado("", false);
+                renderizarTareas();
+            } catch (error) {
+                mostrarEstado("No se pudo eliminar la tarea: " + error.message, true);
+            }
         });
 
         const check = clon.querySelector(".completar-tarea");
         check.setAttribute("aria-label", "Marcar como completada: " + tarea.texto);
         check.checked = tarea.completada;
         check.addEventListener("change", async function () {
-            const tareaActualizada = await actualizarTarea(tarea.id, { completada: check.checked });
-            tarea.completada = tareaActualizada.completada;
+            try {
+                const tareaActualizada = await actualizarTarea(tarea.id, { completada: check.checked });
+                tarea.completada = tareaActualizada.completada;
+                mostrarEstado("", false);
+            } catch (error) {
+                mostrarEstado("No se pudo actualizar la tarea: " + error.message, true);
+            }
             renderizarTareas();
         });
         listaTareas.appendChild(clon);
@@ -141,9 +162,14 @@ function iniciarEdicionTarea(textoTarea, tarea) {
                 inputEdicion.reportValidity();
                 return;
             }
-            const tareaActualizada = await actualizarTarea(tarea.id, { texto: textoEditado });
-            tarea.texto = tareaActualizada.texto;
-            renderizarTareas();
+            try {
+                const tareaActualizada = await actualizarTarea(tarea.id, { texto: textoEditado });
+                tarea.texto = tareaActualizada.texto;
+                mostrarEstado("", false);
+                renderizarTareas();
+            } catch (error) {
+                mostrarEstado("No se pudo editar la tarea: " + error.message, true);
+            }
         }
         if (event.key === "Escape") {
             renderizarTareas();
@@ -174,7 +200,6 @@ function actualizarEstadisticas() {
  * Resalta el botón del filtro activo y deja el resto en el estilo por defecto.
  * @returns {void}
  */
-
 function marcarFiltroActivo() {
     const botones = [botonTodas, botonPendientes, botonCompletadas];
 
@@ -196,9 +221,24 @@ function marcarFiltroActivo() {
     botonActivo.classList.add("bg-yellow-400");
     botonActivo.setAttribute("aria-pressed", "true");
 }
-async function cargarTareas() {
-    tareas = await obtenerTareas();
-    renderizarTareas();
+
+function mostrarEstado(mensaje, esError) {
+    estadoRed.textContent = mensaje;
+    if (esError) {
+        estadoRed.classList.add("text-red-400");
+    } else {
+        estadoRed.classList.remove("text-red-400");
+    }
 }
 
+async function cargarTareas() {
+    mostrarEstado("Cargando tareas...", false);
+    try {
+        tareas = await obtenerTareas();
+        mostrarEstado("", false);
+        renderizarTareas();
+    } catch (error) {
+        mostrarEstado("No se han podido cargar las tareas, Comprueba que el servidor esta encendido", true);
+    }
+}
 cargarTareas();
