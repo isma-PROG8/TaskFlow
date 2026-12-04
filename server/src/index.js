@@ -4,12 +4,19 @@ const taskRoutes = require("./routes/task.routes");
 
 const app = express();
 
-
 app.use(express.json());
 app.use("/api/v1/tasks", taskRoutes);
 
 app.get("/", function (req, res) {
     res.json({ mensaje: "Servidor de TaskFlow funcionando" });
+});
+app.use(function (err, req, res, next) {
+    if (err.message === "NOT_FOUND") {
+        return res.status(404).json({ error: "Tarea no encontrada" });
+    }
+
+    console.error(err);
+    res.status(500).json({ error: "Error interno del servidor" });
 });
 
 app.listen(PORT, function () {
