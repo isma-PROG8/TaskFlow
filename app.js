@@ -51,12 +51,17 @@ botonBorrarCompletadas.addEventListener("click", async function () {
     const completadas = tareas.filter(function (tarea) {
         return tarea.completada === true;
     });
-    for (const tarea of completadas) {
-        await eliminarTarea(tarea.id);
+    try {
+        for (const tarea of completadas) {
+            await eliminarTarea(tarea.id);
+            tareas = tareas.filter(function (t) {
+                return t.id !== tarea.id;
+            });
+        }
+        mostrarEstado("", false);
+    } catch (error) {
+        mostrarEstado("No se pudieron eliminar todas las completadas: " + error.message, true);
     }
-    tareas = tareas.filter(function (tarea) {
-        return tarea.completada === false;
-    });
     renderizarTareas();
 });
 
