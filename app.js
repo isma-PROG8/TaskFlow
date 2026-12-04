@@ -105,9 +105,10 @@ function renderizarTareas() {
         const check = clon.querySelector(".completar-tarea");
         check.setAttribute("aria-label", "Marcar como completada: " + tarea.texto);
         check.checked = tarea.completada;
-        check.addEventListener("change", function () {
-            tarea.completada = check.checked;
-            guardarYRenderizar();
+        check.addEventListener("change", async function () {
+            const tareaActualizada = await actualizarTarea(tarea.id, { completada: check.checked });
+            tarea.completada = tareaActualizada.completada;
+            renderizarTareas();
         });
         listaTareas.appendChild(clon);
     }
@@ -130,7 +131,7 @@ function iniciarEdicionTarea(textoTarea, tarea) {
         inputEdicion.setCustomValidity("");
         inputEdicion.removeAttribute("aria-invalid");
     });
-    inputEdicion.addEventListener("keydown", function (event) {
+    inputEdicion.addEventListener("keydown", async function (event) {
         if (event.key === "Enter") {
             event.preventDefault();
             const textoEditado = inputEdicion.value.trim();
@@ -140,37 +141,15 @@ function iniciarEdicionTarea(textoTarea, tarea) {
                 inputEdicion.reportValidity();
                 return;
             }
-            tarea.texto = textoEditado;
-            guardarYRenderizar();
+            const tareaActualizada = await actualizarTarea(tarea.id, { texto: textoEditado });
+            tarea.texto = tareaActualizada.texto;
+            renderizarTareas();
         }
         if (event.key === "Escape") {
             renderizarTareas();
         }
     });
 }
-
-/**
- * Guarda el array de tareas en `localStorage`.
- * Si el almacenamiento falla, escribe el error en la consola.
- * @returns {void}
- */
-function guardarTareas() {
-    try {
-        localStorage.setItem("tareas", JSON.stringify(tareas));
-    } catch (error) {
-        console.error("No se pudieron guardar las tareas:", error);
-    }
-}
-
-/**
- * Guarda las tareas y vuelve a pintar la interfaz.
- * @returns {void}
- */
-function guardarYRenderizar() {
-    guardarTareas();
-    renderizarTareas();
-}
-
 
 /**
  * Calcula totales, pendientes, completadas y porcentaje de progreso, y los muestra en pantalla.
@@ -195,6 +174,7 @@ function actualizarEstadisticas() {
  * Resalta el botón del filtro activo y deja el resto en el estilo por defecto.
  * @returns {void}
  */
+
 function marcarFiltroActivo() {
     const botones = [botonTodas, botonPendientes, botonCompletadas];
 

@@ -21,3 +21,13 @@ async function eliminarTarea(id) {
         method: "DELETE"
     });
 }
+
+async function actualizarTarea(id, cambios) {
+    const respuesta = await fetch(API_URL + "/" + id, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(cambios)
+    });
+    const tareaActualizada = await respuesta.json();
+    return tareaActualizada;
+}
