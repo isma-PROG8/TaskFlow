@@ -212,13 +212,9 @@ function marcarFiltroActivo() {
     botonActivo.classList.add("bg-yellow-400");
     botonActivo.setAttribute("aria-pressed", "true");
 }
-try {
-    const tareasGuardadas = localStorage.getItem("tareas");
-    if (tareasGuardadas !== null) {
-        tareas = JSON.parse(tareasGuardadas);
-    }
-} catch (error) {
-    console.error("No se pudieron cargar las tareas:", error);
-    tareas = [];
+async function cargarTareas() {
+    tareas = await obtenerTareas();
+    renderizarTareas();
 }
-renderizarTareas();
+
+cargarTareas();
