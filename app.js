@@ -21,10 +21,15 @@ formulario.addEventListener("submit", async function (event) {
     if (inputTarea.value.trim() === "") {
         return;
     }
-    const tarea = await crearTarea(inputTarea.value.trim());
-    tareas.push(tarea);
-    renderizarTareas();
-    inputTarea.value = "";
+    try {
+        const tarea = await crearTarea(inputTarea.value.trim());
+        tareas.push(tarea);
+        mostrarEstado("", false);
+        renderizarTareas();
+        inputTarea.value = "";
+    } catch (error) {
+        mostrarEstado("No se pudo crear la tarea: " + error.message, true);
+    }
 });
 
 botonTodas.addEventListener("click", function () {
