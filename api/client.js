@@ -1,8 +1,11 @@
 const API_URL = "http://localhost:3000/api/v1/tasks";
 
-async function obtenerTareas(){
+async function obtenerTareas() {
     const respuesta = await fetch(API_URL);
     const datos = await respuesta.json();
+    if (!respuesta.ok) {
+        throw new Error(datos.error);
+    }
     return datos;
 }
 
@@ -10,16 +13,22 @@ async function crearTarea(texto) {
     const respuesta = await fetch(API_URL, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body:JSON.stringify({ texto: texto })
+        body: JSON.stringify({ texto: texto })
     });
-    const tareaCreada = await respuesta.json();
-    return tareaCreada;
+    const datos = await respuesta.json();
+    if (!respuesta.ok) {
+        throw new Error(datos.error);
+    }
+    return datos;
 }
 
 async function eliminarTarea(id) {
-    await fetch(API_URL + "/" + id, {
+    const respuesta = await fetch(API_URL + "/" + id, {
         method: "DELETE"
     });
+    if (!respuesta.ok) {
+        throw new Error("No se pudo eliminar la tarea");
+    }
 }
 
 async function actualizarTarea(id, cambios) {
@@ -28,6 +37,9 @@ async function actualizarTarea(id, cambios) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(cambios)
     });
-    const tareaActualizada = await respuesta.json();
-    return tareaActualizada;
+    const datos = await respuesta.json();
+    if (!respuesta.ok) {
+        throw new Error(datos.error);
+    }
+    return datos;
 }

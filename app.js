@@ -11,6 +11,7 @@ const pendientesTareas = document.getElementById("pendientes-tareas");
 const completadasTareas = document.getElementById("completadas-tareas");
 const progresoTareas = document.getElementById("progreso-tareas");
 const botonBorrarCompletadas = document.getElementById("borrar-completadas");
+const estadoRed = document.getElementById("estado-red");
 
 let tareas = [];
 let filtroActual = "todas";
@@ -174,7 +175,6 @@ function actualizarEstadisticas() {
  * Resalta el botón del filtro activo y deja el resto en el estilo por defecto.
  * @returns {void}
  */
-
 function marcarFiltroActivo() {
     const botones = [botonTodas, botonPendientes, botonCompletadas];
 
@@ -196,9 +196,24 @@ function marcarFiltroActivo() {
     botonActivo.classList.add("bg-yellow-400");
     botonActivo.setAttribute("aria-pressed", "true");
 }
-async function cargarTareas() {
-    tareas = await obtenerTareas();
-    renderizarTareas();
+
+function mostrarEstado(mensaje, esError) {
+    estadoRed.textContent = mensaje;
+    if (esError) {
+        estadoRed.classList.add("text-red-400");
+    } else {
+        estadoRed.classList.remove("text-red-400");
+    }
 }
 
+async function cargarTareas() {
+    mostrarEstado("Cargando tareas...", false);
+    try {
+        tareas = await obtenerTareas();
+        mostrarEstado("", false);
+        renderizarTareas();
+    } catch (error) {
+        mostrarEstado("No se han podido cargar las tareas, Comprueba que el servidor esta encendido", true);
+    }
+}
 cargarTareas();
