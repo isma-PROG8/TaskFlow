@@ -11,25 +11,27 @@ const pendientesTareas = document.getElementById("pendientes-tareas");
 const completadasTareas = document.getElementById("completadas-tareas");
 const progresoTareas = document.getElementById("progreso-tareas");
 const botonBorrarCompletadas = document.getElementById("borrar-completadas");
+const estadoRed = document.getElementById("estado-red");
 
 let tareas = [];
 let filtroActual = "todas";
 
-
-formulario.addEventListener("submit", function (event) {
+formulario.addEventListener("submit", async function (event) {
     event.preventDefault();
     if (inputTarea.value.trim() === "") {
         return;
     }
-    const tarea = {
-        id: Date.now(),
-        texto: inputTarea.value.trim(),
-        completada: false
-    };
-    tareas.push(tarea);
-    guardarYRenderizar();
-    inputTarea.value = "";
+    try {
+        const tarea = await crearTarea(inputTarea.value.trim());
+        tareas.push(tarea);
+        mostrarEstado("", false);
+        renderizarTareas();
+        inputTarea.value = "";
+    } catch (error) {
+        mostrarEstado("No se pudo crear la tarea: " + error.message, true);
+    }
 });
+
 botonTodas.addEventListener("click", function () {
     filtroActual = "todas";
     renderizarTareas();
@@ -45,11 +47,22 @@ botonPendientes.addEventListener("click", function () {
 inputBusqueda.addEventListener("input", function () {
     renderizarTareas();
 });
-botonBorrarCompletadas.addEventListener("click", function () {
-    tareas = tareas.filter(function(tarea) {
-        return tarea.completada === false;
+botonBorrarCompletadas.addEventListener("click", async function () {
+    const completadas = tareas.filter(function (tarea) {
+        return tarea.completada === true;
     });
-    guardarYRenderizar();
+    try {
+        for (const tarea of completadas) {
+            await eliminarTarea(tarea.id);
+            tareas = tareas.filter(function (t) {
+                return t.id !== tarea.id;
+            });
+        }
+        mostrarEstado("", false);
+    } catch (error) {
+        mostrarEstado("No se pudieron eliminar todas las completadas: " + error.message, true);
+    }
+    renderizarTareas();
 });
 
 /**
@@ -92,18 +105,31 @@ function renderizarTareas() {
         });
         const botonEliminar = clon.querySelector(".eliminar-tarea");
         botonEliminar.setAttribute("aria-label", "Eliminar tarea: " + tarea.texto);
-        botonEliminar.addEventListener("click", function () {
-            tareas = tareas.filter(function (t) {
-                return t.id !== tarea.id;
-            });
-            guardarYRenderizar();
+        botonEliminar.addEventListener("click", async function () {
+            try {
+                await eliminarTarea(tarea.id);
+                tareas = tareas.filter(function (t) {
+                    return t.id !== tarea.id;
+                });
+                mostrarEstado("", false);
+                renderizarTareas();
+            } catch (error) {
+                mostrarEstado("No se pudo eliminar la tarea: " + error.message, true);
+            }
         });
+
         const check = clon.querySelector(".completar-tarea");
         check.setAttribute("aria-label", "Marcar como completada: " + tarea.texto);
         check.checked = tarea.completada;
-        check.addEventListener("change", function () {
-            tarea.completada = check.checked;
-            guardarYRenderizar();
+        check.addEventListener("change", async function () {
+            try {
+                const tareaActualizada = await actualizarTarea(tarea.id, { completada: check.checked });
+                tarea.completada = tareaActualizada.completada;
+                mostrarEstado("", false);
+            } catch (error) {
+                mostrarEstado("No se pudo actualizar la tarea: " + error.message, true);
+            }
+            renderizarTareas();
         });
         listaTareas.appendChild(clon);
     }
@@ -126,7 +152,7 @@ function iniciarEdicionTarea(textoTarea, tarea) {
         inputEdicion.setCustomValidity("");
         inputEdicion.removeAttribute("aria-invalid");
     });
-    inputEdicion.addEventListener("keydown", function (event) {
+    inputEdicion.addEventListener("keydown", async function (event) {
         if (event.key === "Enter") {
             event.preventDefault();
             const textoEditado = inputEdicion.value.trim();
@@ -136,37 +162,20 @@ function iniciarEdicionTarea(textoTarea, tarea) {
                 inputEdicion.reportValidity();
                 return;
             }
-            tarea.texto = textoEditado;
-            guardarYRenderizar();
+            try {
+                const tareaActualizada = await actualizarTarea(tarea.id, { texto: textoEditado });
+                tarea.texto = tareaActualizada.texto;
+                mostrarEstado("", false);
+                renderizarTareas();
+            } catch (error) {
+                mostrarEstado("No se pudo editar la tarea: " + error.message, true);
+            }
         }
         if (event.key === "Escape") {
             renderizarTareas();
         }
     });
 }
-
-/**
- * Guarda el array de tareas en `localStorage`.
- * Si el almacenamiento falla, escribe el error en la consola.
- * @returns {void}
- */
-function guardarTareas() {
-    try {
-        localStorage.setItem("tareas", JSON.stringify(tareas));
-    } catch (error) {
-        console.error("No se pudieron guardar las tareas:", error);
-    }
-}
-
-/**
- * Guarda las tareas y vuelve a pintar la interfaz.
- * @returns {void}
- */
-function guardarYRenderizar() {
-    guardarTareas();
-    renderizarTareas();
-}
-
 
 /**
  * Calcula totales, pendientes, completadas y porcentaje de progreso, y los muestra en pantalla.
@@ -212,13 +221,24 @@ function marcarFiltroActivo() {
     botonActivo.classList.add("bg-yellow-400");
     botonActivo.setAttribute("aria-pressed", "true");
 }
-try {
-    const tareasGuardadas = localStorage.getItem("tareas");
-    if (tareasGuardadas !== null) {
-        tareas = JSON.parse(tareasGuardadas);
+
+function mostrarEstado(mensaje, esError) {
+    estadoRed.textContent = mensaje;
+    if (esError) {
+        estadoRed.classList.add("text-red-400");
+    } else {
+        estadoRed.classList.remove("text-red-400");
     }
-} catch (error) {
-    console.error("No se pudieron cargar las tareas:", error);
-    tareas = [];
 }
-renderizarTareas();
+
+async function cargarTareas() {
+    mostrarEstado("Cargando tareas...", false);
+    try {
+        tareas = await obtenerTareas();
+        mostrarEstado("", false);
+        renderizarTareas();
+    } catch (error) {
+        mostrarEstado("No se han podido cargar las tareas, Comprueba que el servidor esta encendido", true);
+    }
+}
+cargarTareas();

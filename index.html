@@ -63,6 +63,7 @@
                 <input type="search" id="buscar-tarea" placeholder="Escribe para buscar"
                     class="bg-white text-black px-2 py-1 rounded focus:outline-2 focus:outline-sky-500">
             </div>
+            <p id="estado-red" role="status" aria-live="polite" class="mt-3"></p>
             <ul id="lista-tareas" class="flex flex-col gap-3 mt-4">
                 <!-- Las tareas se mostrarán aquí , lo haremos con Javascript -->
             </ul>
@@ -83,6 +84,7 @@
                 class="eliminar-tarea bg-red-500 text-white px-3 py-1 rounded-full cursor-pointer hover:opacity-80 focus-visible:outline-2 focus-visible:outline-white transition duration-200 hover:scale-105">Eliminar</button>
         </li>
     </template>
+    <script src="api/client.js"></script>
     <script src="app.js"></script>
 </body>
 
