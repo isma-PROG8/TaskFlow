@@ -1,4 +1,8 @@
-const API_URL = "http://localhost:3000/api/v1/tasks";
+let API_URL = "https://task-flow-api-seven.vercel.app/api/v1/tasks";
+
+if (window.location.hostname === "127.0.0.1" || window.location.hostname === "localhost") {
+    API_URL = "http://localhost:3000/api/v1/tasks";
+}
 
 async function obtenerTareas() {
     const respuesta = await fetch(API_URL);
