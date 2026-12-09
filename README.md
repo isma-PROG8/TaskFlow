@@ -192,9 +192,14 @@ La colección de Postman está en `docs/TaskFlow-API-Isma_Garcia.postman_collect
 
 ## Demo
 
-[Ver TaskFlow en Vercel](https://taskflow-two-chi-75.vercel.app)
+- **Frontend:** [taskflow-two-chi-75.vercel.app](https://taskflow-two-chi-75.vercel.app)
+- **API:** [task-flow-api-seven.vercel.app/api/v1/tasks](https://task-flow-api-seven.vercel.app/api/v1/tasks)
 
-La demo publica el frontend. Para que funcione con datos, el backend debe estar ejecutándose en local (`npm run dev`).
+El frontend y el backend están desplegados en Vercel como dos proyectos separados del mismo repositorio. El backend usa `server` como directorio raíz y la variable de entorno `PORT` configurada en Vercel.
+
+`src/api/client.js` elige la URL de la API según dónde se abre la página: en local (`localhost` o `127.0.0.1`) usa `http://localhost:3000`, y en cualquier otro caso, la API de Vercel.
+
+Como las tareas se guardan en un array en memoria, y en Vercel el servidor se ejecuta como una función que puede reiniciarse, las tareas pueden borrarse pasado un tiempo. Para que se conserven haría falta una base de datos.
 
 ## Documentación
 
