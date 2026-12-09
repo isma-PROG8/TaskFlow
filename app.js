@@ -205,7 +205,7 @@ function marcarFiltroActivo() {
 
     for (const boton of botones) {
         boton.classList.remove("bg-yellow-400");
-        boton.classList.add("bg-sky-500");
+        boton.classList.add("bg-white");
         boton.setAttribute("aria-pressed", "false");
     }
 
@@ -217,7 +217,7 @@ function marcarFiltroActivo() {
         botonActivo = botonCompletadas;
     }
 
-    botonActivo.classList.remove("bg-sky-500");
+    botonActivo.classList.remove("bg-white");
     botonActivo.classList.add("bg-yellow-400");
     botonActivo.setAttribute("aria-pressed", "true");
 }
@@ -225,9 +225,9 @@ function marcarFiltroActivo() {
 function mostrarEstado(mensaje, esError) {
     estadoRed.textContent = mensaje;
     if (esError) {
-        estadoRed.classList.add("text-red-400");
+        estadoRed.classList.add("text-red-600");
     } else {
-        estadoRed.classList.remove("text-red-400");
+        estadoRed.classList.remove("text-red-600");
     }
 }
 
